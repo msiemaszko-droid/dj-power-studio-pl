@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DJ Power Studio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>DJ POWER STUDIO PL</title>
+<style>
+:root{color-scheme:dark;--bg:#080a16;--panel:#11162a;--panel2:#171d35;--cyan:#39e7ff;--pink:#ff4fb8;--violet:#a78bfa;--muted:#8c96b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#252052 0,#0a0c1b 48%,#05060d 100%);color:#f7f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom));}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}.brand{font-weight:950;letter-spacing:1.5px;font-size:23px}.brand small{display:block;color:var(--cyan);font-size:9px;letter-spacing:2.5px;margin-top:3px}.live{font-size:9px;color:#91ffc2;border:1px solid #347a62;border-radius:20px;padding:7px 10px;letter-spacing:1px}
+.card{background:linear-gradient(145deg,rgba(25,31,57,.96),rgba(12,16,32,.97));border:1px solid #ffffff17;border-radius:19px;padding:15px;margin:10px 0;box-shadow:0 12px 35px #0005}
+.heading{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:850;letter-spacing:1px;margin-bottom:12px}.sub{color:var(--muted);font-size:9px;letter-spacing:1px}
+.viz{height:74px;display:flex;align-items:center;gap:4px}.bar{flex:1;min-width:3px;border-radius:5px;background:linear-gradient(0deg,#24d9ff,#9a75ff 65%,#ff58bd);height:8%;opacity:.9;box-shadow:0 0 10px #39e7ff55;transition:height .09s}
+.deckgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.deck{background:#0b1021;border:1px solid #ffffff18;border-radius:15px;padding:12px;min-width:0}.deck h3{margin:0 0 8px;font-size:12px;letter-spacing:1px}.deckname{font-size:11px;color:#e5e7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px;min-height:14px}
+button,.filebtn{border:0;border-radius:12px;padding:11px 12px;background:#242d4c;color:white;font-weight:750;font-size:11px;cursor:pointer}.primary{background:linear-gradient(135deg,var(--cyan),#8d7cff);color:#080b18}.pink{background:linear-gradient(135deg,#ff4fb8,#9a65ff)}.controls{display:flex;gap:7px}.controls button{flex:1}.filebtn{display:block;text-align:center;background:#182541;border:1px solid #39e7ff55;color:var(--cyan);margin-bottom:8px}input[type=file]{display:none}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:8px 0 2px}.rangehead{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#dfe4ff}.val{font:800 12px ui-monospace,monospace;color:var(--cyan)}
+.eqrow{margin:11px 0}.eqrow input{accent-color:var(--pink)}.pillrow{display:flex;flex-wrap:wrap;gap:7px}.pillrow button{padding:9px 10px;border:1px solid #ffffff18;background:#141b32}.pillrow button:active,button:active{transform:scale(.98)}
+.cross{padding:4px 2px}.meterline{height:6px;border-radius:9px;background:#28304a;overflow:hidden}.meterfill{height:100%;width:0;background:linear-gradient(90deg,#35e8ff,#a78bfa,#ff4fb8);transition:width .1s}
+.status{font-size:10px;color:var(--muted);line-height:1.5}.footer{text-align:center;color:#66708f;font-size:9px;letter-spacing:1px;padding:16px 0 8px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;background:#171d35}.tabs button.active{background:linear-gradient(135deg,#28dff7,#8b73ff);color:#080b18}
+.warn{font-size:10px;color:#ffc98a;line-height:1.45}.small{font-size:9px;color:var(--muted)}
+@media(min-width:650px){body{max-width:680px;margin:auto}.deckgrid{gap:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">DJ POWER STUDIO<small>POLSKA EDYCJA • MOBILE AUDIO LAB</small></div><div class="live" id="state">GOTOWY</div></header>
+
+<section class="card">
+ <div class="heading"><span>ANALIZATOR SYGNAŁU</span><span class="sub" id="audioStatus">OCZEKUJE NA MUZYKĘ</span></div>
+ <div class="viz" id="visualizer" aria-label="Wizualizacja dźwięku"></div>
+ <div class="meterline"><div class="meterfill" id="meter"></div></div>
+ <div class="small" style="display:flex;justify-content:space-between;margin-top:7px"><span>POZIOM MASTER</span><span id="meterText">0%</span></div>
+</section>
+
+<section class="card">
+ <div class="heading"><span>DUAL DECK PLAYER</span><span class="sub">A / B</span></div>
+ <div class="deckgrid">
+  <div class="deck">
+   <h3 style="color:var(--cyan)">DECK A</h3>
+   <label class="filebtn" for="fileA">＋ WYBIERZ UTWÓR</label><input id="fileA" type="file" accept="audio/*">
+   <div class="deckname" id="nameA">Nie wybrano utworu</div>
+   <div class="controls"><button class="primary" id="playA">▶</button><button id="stopA">■</button></div>
+   <div class="small" id="timeA" style="margin-top:8px">0:00 / 0:00</div>
+  </div>
+  <div class="deck">
+   <h3 style="color:var(--pink)">DECK B</h3>
+   <label class="filebtn" for="fileB">＋ WYBIERZ UTWÓR</label><input id="fileB" type="file" accept="audio/*">
+   <div class="deckname" id="nameB">Nie wybrano utworu</div>
+   <div class="controls"><button class="pink" id="playB">▶</button><button id="stopB">■</button></div>
+   <div class="small" id="timeB" style="margin-top:8px">0:00 / 0:00</div>
+  </div>
+ </div>
+ <div class="cross" style="margin-top:16px">
+  <div class="rangehead"><b>CROSSFADER</b><span class="val" id="crossVal">50 / 50</span></div>
+  <input id="cross" type="range" min="0" max="100" value="50">
+  <div class="small" style="display:flex;justify-content:space-between"><span>← DECK A</span><span>DECK B →</span></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="heading"><span>KOREKTOR 5-PASMOWY</span><span class="sub">−12 / +12 dB</span></div>
+ <div id="eqControls"></div>
+ <button id="resetEQ" style="width:100%;margin-top:7px">WYZERUJ KOREKTOR</button>
+</section>
+
+<section class="card">
+ <div class="heading"><span>MASTER & TEMPO</span><span class="sub">STEROWANIE</span></div>
+ <div class="eqrow"><div class="rangehead"><b>GŁOŚNOŚĆ MASTER</b><span class="val" id="volVal">75%</span></div><input id="volume" type="range" min="0" max="100" value="75"></div>
+ <div class="eqrow"><div class="rangehead"><b>TEMPO ODTWARZANIA</b><span class="val" id="speedVal">100%</span></div><input id="speed" type="range" min="50" max="150" value="100"></div>
+ <div class="eqrow"><div class="rangehead"><b>STEREO / BALANS PRZESTRZENI</b><span class="val" id="stereoVal">0</span></div><input id="stereo" type="range" min="-100" max="100" value="0"></div>
+ <div class="warn">Tempo i korektor działają na oba decki. Suwak stereo w tej wersji reguluje panoramę (lewo/prawo), a nie sztuczne poszerzanie stereo.</div>
+</section>
+
+<section class="card">
+ <div class="heading"><span>EFEKTY KLUBOWE</span><span class="sub">AUDIO FX</span></div>
+ <div class="eqrow"><div class="rangehead"><b>ECHO / DELAY</b><span class="val" id="echoVal">0%</span></div><input id="echo" type="range" min="0" max="70" value="0"></div>
+ <div class="eqrow"><div class="rangehead"><b>POGŁOS / REVERB</b><span class="val" id="reverbVal">0%</span></div><input id="reverb" type="range" min="0" max="70" value="0"></div>
+ <div class="small">Efekty są nakładane na wspólny miks obu decków.</div>
+</section>
+
+<section class="card">
+ <div class="heading"><span>GOTOWE PROFILE</span><span class="sub">JEDNO DOTKNIĘCIE</span></div>
+ <div class="pillrow">
+  <button data-preset="party">🎉 IMPREZA</button><button data-preset="bass">🔊 MOCNY BAS</button><button data-preset="club">🪩 KLUB</button><button data-preset="flat">✨ CZYSTY DŹWIĘK</button>
+ </div>
+</section>
+<section class="card">
+ <div class="heading"><span>WAŻNE INFORMACJE</span></div>
+ <p class="status">Aplikacja przetwarza pliki audio wybrane z iPhone'a. Spotify, Apple Music i YouTube nie mogą być bezpośrednio przechwytywane i equalizowane przez tę stronę. Aby użyć aplikacji jak odtwarzacza, wybierz pliki dostępne w aplikacji Pliki.</p>
+ <p class="warn">Wskazówka: rozpocznij od niskiej głośności. Mocne podbicie basu i wysokich tonów może powodować przesterowanie i obciążać słuch.</p>
+</section>
+<div class="footer">DJ POWER STUDIO PL • WERSJA MOBILNA 0.1</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const bands = [
+ {name:"SUB BASS",hz:60},{name:"BASS",hz:180},{name:"MID",hz:700},{name:"PRESENCE",hz:3000},{name:"TREBLE",hz:10000}
+];
+const eqControls = $("eqControls");
+bands.forEach((b,i)=>{
+ const row=document.createElement("div"); row.className="eqrow";
+ row.innerHTML=`<div class="rangehead"><b>${b.name} · ${b.hz>=1000?(b.hz/1000)+" kHz":b.hz+" Hz"}</b><span class="val" id="eqv${i}">0 dB</span></div><input id="eq${i}" type="range" min="-12" max="12" value="0">`;
+ eqControls.appendChild(row);
+});
+const bars=[];
+for(let i=0;i<34;i++){const el=document.createElement("div");el.className="bar";$("visualizer").appendChild(el);bars.push(el);}
+let ctx=null, master=null, analyser=null, analyserData=null, delay=null, feedback=null, wet=null, convolver=null, reverbWet=null;
+const decks={A:null,B:null};
+let mediaUnlocked=false;
+
+function initAudio(){
+ if(ctx) return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){alert("Ta przeglądarka nie obsługuje Web Audio API.");return;}
+ ctx=new AC();
+ master=ctx.createGain(); master.gain.value=.75;
+ analyser=ctx.createAnalyser(); analyser.fftSize=256; analyserData=new Uint8Array(analyser.frequencyBinCount);
+ delay=ctx.createDelay(1); delay.delayTime.value=.28;
+ feedback=ctx.createGain(); feedback.gain.value=.22;
+ wet=ctx.createGain(); wet.gain.value=0;
+ delay.connect(feedback); feedback.connect(delay); delay.connect(wet); wet.connect(master);
+ // Simple generated room impulse for reverb.
+ const length=ctx.sampleRate*1.6, impulse=ctx.createBuffer(2,length,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=impulse.getChannelData(c);for(let i=0;i<length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.4);}
+ convolver=ctx.createConvolver();convolver.buffer=impulse;
+ reverbWet=ctx.createGain();reverbWet.gain.value=0;convolver.connect(reverbWet);reverbWet.connect(master);
+ master.connect(analyser); analyser.connect(ctx.destination);
+ mediaUnlocked=true;
+}
+function makeDeck(key,file){
+ initAudio(); if(!ctx)return;
+ if(decks[key]){try{decks[key].source.stop()}catch(e){};decks[key].url&&URL.revokeObjectURL(decks[key].url);}
+ const audio=new Audio(); audio.src=URL.createObjectURL(file);audio.preload="auto";audio.crossOrigin="anonymous";
+ const source=ctx.createMediaElementSource(audio);
+ const filters=bands.map((b,i)=>{const f=ctx.createBiquadFilter();f.type="peaking";f.frequency.value=b.hz;f.Q.value=1;return f;});
+ source.connect(filters[0]);for(let i=0;i<filters.length-1;i++)filters[i].connect(filters[i+1]);
+ const gain=ctx.createGain(); const pan=ctx.createStereoPanner();
+ filters[4].connect(gain);gain.connect(pan);pan.connect(master);
+ const send=ctx.createGain();send.gain.value=.18;pan.connect(send);send.connect(delay);
+ const revSend=ctx.createGain();revSend.gain.value=.18;pan.connect(revSend);revSend.connect(convolver);
+ const obj={audio,source,filters,gain,pan,url:audio.src,file};decks[key]=obj;
+ $("name"+key).textContent=file.name;
+ audio.addEventListener("timeupdate",()=>{$("time"+key).textContent=fmt(audio.currentTime)+" / "+fmt(audio.duration||0)});
+ audio.addEventListener("ended",()=>{$("play"+key).textContent="▶"});
+ applyMix();applyEQ();applyTempo();
+}
+function fmt(s){if(!isFinite(s))return"0:00";return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+function play(key){const d=decks[key];if(!d){alert("Najpierw wybierz plik audio dla Deck "+key+".");return;}initAudio();ctx.resume();if(d.audio.paused){d.audio.play().then(()=>$("play"+key).textContent="Ⅱ").catch(e=>alert("Nie udało się odtworzyć pliku: "+e.message));}else{d.audio.pause();$("play"+key).textContent="▶";}}
+function stop(key){const d=decks[key];if(!d)return;d.audio.pause();d.audio.currentTime=0;$("play"+key).textContent="▶";}
+function applyMix(){const x=+$("cross").value/100; if(decks.A)decks.A.gain.gain.value=Math.cos(x*Math.PI/2);if(decks.B)decks.B.gain.gain.value=Math.sin(x*Math.PI/2);$("crossVal").textContent=Math.round((1-x)*100)+" / "+Math.round(x*100);}
+function applyEQ(){bands.forEach((b,i)=>{const val=+$("eq"+i).value;$("eqv"+i).textContent=(val>0?"+":"")+val+" dB";Object.values(decks).forEach(d=>{if(d)d.filters[i].gain.value=val;});});}
+function applyTempo(){const rate=+$("speed").value/100;Object.values(decks).forEach(d=>{if(d)d.audio.playbackRate=rate;});$("speedVal").textContent=Math.round(rate*100)+"%";}
+$("fileA").addEventListener("change",e=>{if(e.target.files[0])makeDeck("A",e.target.files[0]);});
+$("fileB").addEventListener("change",e=>{if(e.target.files[0])makeDeck("B",e.target.files[0]);});
+["A","B"].forEach(k=>{$("play"+k).onclick=()=>play(k);$("stop"+k).onclick=()=>stop(k);});
+$("cross").addEventListener("input",applyMix);
+bands.forEach((b,i)=>$("eq"+i).addEventListener("input",applyEQ));
+$("resetEQ").onclick=()=>{bands.forEach((b,i)=>$("eq"+i).value=0);applyEQ();};
+$("volume").addEventListener("input",()=>{const v=+$("volume").value/100;$("volVal").textContent=Math.round(v*100)+"%";if(master)master.gain.value=v;});
+$("speed").addEventListener("input",applyTempo);
+$("stereo").addEventListener("input",()=>{const v=+$("stereo").value/100;$("stereoVal").textContent=$("stereo").value;Object.values(decks).forEach(d=>{if(d)d.pan.pan.value=v;});});
+$("echo").addEventListener("input",()=>{const v=+$("echo").value;$("echoVal").textContent=v+"%";if(wet)wet.gain.value=v/100;});
+$("reverb").addEventListener("input",()=>{const v=+$("reverb").value;$("reverbVal").textContent=v+"%";if(reverbWet)reverbWet.gain.value=v/100;});
+document.querySelectorAll("[data-preset]").forEach(btn=>btn.onclick=()=>{
+ const presets={party:[6,3,0,3,5],bass:[10,8,-2,0,3],club:[7,3,1,4,5],flat:[0,0,0,0,0]};
+ presets[btn.dataset.preset].forEach((v,i)=>$("eq"+i).value=v);applyEQ();
+});
+function animate(){
+ requestAnimationFrame(animate);
+ let level=0;
+ if(analyser&&analyserData){analyser.getByteFrequencyData(analyserData);for(let i=0;i<bars.length;i++){const idx=Math.min(analyserData.length-1,Math.floor(i/bars.length*analyserData.length));const v=analyserData[idx]/255;bars[i].style.height=(5+v*95)+"%";level=Math.max(level,v);}}
+ $("meter").style.width=Math.round(level*100)+"%";$("meterText").textContent=Math.round(level*100)+"%";
+ $("state").textContent=Object.values(decks).some(d=>d&&!d.audio.paused)?"ODTWARZANIE":"GOTOWY";
+ $("audioStatus").textContent=Object.values(decks).some(d=>d&&!d.audio.paused)?"SYGNAŁ AKTYWNY":"OCZEKUJE NA MUZYKĘ";
+}
+animate();
+document.addEventListener("visibilitychange",()=>{if(ctx&&document.visibilityState==="visible")ctx.resume();});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body></html>
